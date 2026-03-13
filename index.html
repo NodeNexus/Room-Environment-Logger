@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room logger by Vaishnav Balpande</title>
+<meta name="description" content="Temperature, humidity, light and air in one CSV row every ten seconds.">
+<link rel="canonical" href="https://nodenexus.github.io/Room-Environment-Logger/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Room logger by Vaishnav Balpande">
+<meta property="og:description" content="Temperature, humidity, light and air in one CSV row every ten seconds.">
+<meta property="og:url" content="https://nodenexus.github.io/Room-Environment-Logger/">
+<meta property="og:image" content="https://nodenexus.github.io/Room-Environment-Logger/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&amp;family=Google+Sans+Code:wght@400&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top wrap">
+<a class="me" href="https://projectsbyvaish.onrender.com"><img src="favicon.svg" alt="" width="34" height="34"><span>Vaishnav Balpande</span></a>
+<nav aria-label="Main"><a class="pill" href="../NodeNexus/">All projects</a><a class="pill dark" href="https://github.com/NodeNexus/Room-Environment-Logger">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero wrap"><h1>Room logger</h1><p class="lead">Temperature, humidity, light and air in one CSV row every ten seconds.</p><div class="actions"><a class="pill dark" href="https://github.com/NodeNexus/Room-Environment-Logger">See the code</a><a class="pill" href="#build">Build it yourself</a></div></div>
+<section class="demo wrap" id="demo" aria-label="Demo">
+<div class="scene"><div id="stage"></div></div>
+<div class="world"><h2>Try it here</h2><p class="about">A simulation that follows the rules of the sketch. Change what the sensors see.</p><div id="controls"></div><div id="outputs"></div><footer><p class="about">Time runs 10 times faster here, so there is a row every second.</p><button class="pill" id="pause" type="button">Pause</button></footer></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>What it does</h2></div>
+<div><ul class="lines"><li>Averages five readings into one row, which evens out noise.</li><li>Prints plain CSV that any spreadsheet opens.</li><li>Leaves a column empty when its sensor is not answering, never a made-up zero.</li><li>Comes with a script that saves the rows with date and time.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Wiring</h2><div><h3>You need</h3><ul><li>Raspberry Pi Pico</li><li>DHT22</li><li>Light-dependent resistor and a 10 kΩ resistor</li><li>MQ-135 gas sensor module</li><li>10 kΩ and 20 kΩ resistor</li></ul></div></div>
+<div><div class="panel"><table class="wiring"><thead><tr><th scope="col">Part</th><th scope="col">Pin</th><th aria-hidden="true"></th><th scope="col" class="edge">Raspberry Pi Pico</th></tr></thead><tbody><tr><th scope="rowgroup" class="partname" rowspan="1">DHT22</th><td class="pinname">DATA</td><td class="wire" aria-hidden="true" style="--wire:#c8553d"></td><td class="edge">GP2</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">Light sensor</th><td class="pinname">divider<small>LDR to 3.3 V, 10 kΩ to GND</small></td><td class="wire" aria-hidden="true" style="--wire:#d39a2c"></td><td class="edge">GP26</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">MQ-135</th><td class="pinname">AOUT<small>through a 10 kΩ / 20 kΩ divider, the Pico takes 3.3 V at most</small></td><td class="wire" aria-hidden="true" style="--wire:#4f8a5b"></td><td class="edge">GP27</td></tr></tbody></table></div><div class="text" style="margin-top:28px"><p>MQ-135 to VBUS (5 V), everything else to 3.3 V, all grounds together.</p></div></div>
+</section>
+<section class="part wrap" id="build">
+<div class="side"><h2>Build it</h2><div><h3>Libraries</h3><ul><li>DHT sensor library 1.4.7</li><li>Adafruit Unified Sensor 1.2.0</li></ul></div></div>
+<div><ol class="steps"><li><div>Add the Pico boards to the Arduino IDE: paste <code>https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json</code> under <em>Additional boards manager URLs</em>, then install <strong>Raspberry Pi Pico/RP2040</strong>.</div></li><li><div>Open <code>RoomEnvironmentLogger.ino</code>, choose the board <strong>Raspberry Pi Pico</strong> and upload.</div></li><li><div>Close the Serial Monitor and run <code>python tools/serial_to_csv.py COM5 room.csv</code> with your own port. It needs <code>pip install pyserial</code>.</div></li></ol><div class="text"><p>The columns are <code>time</code>, <code>uptime_s</code>, <code>temperature_c</code>, <code>humidity_pct</code>, <code>light_pct</code> and <code>gas_pct</code>. Light and gas are percentages of the sensor's range, useful for comparing one hour with another, not as lux or ppm.</p></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Settings</h2></div>
+<div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead><tbody><tr role="row"><td role="cell"><code>SAMPLES_PER_ROW</code></td><td role="cell">5</td><td role="cell">Readings in one row, two seconds apart.</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Good to know</h2></div>
+<div><ul class="lines"><li>Give the MQ-135 a few minutes to warm up before you trust its column.</li><li>The computer has to stay on. For a logger that stores its own data see <a href="../WeatherLogger/">WeatherLogger</a>.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Tested</h2></div>
+<div><div class="text"><p>The sketch compiles for the <strong>Raspberry Pi Pico</strong> (rp2040:rp2040 6.5.0), and GitHub compiles it again on every push. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.</p></div></div>
+</section>
+</main>
+<footer class="end wrap">
+<a class="next" href="../Smart-Water-Level-Indicator/"><span>Next project</span><b>Water level alarm</b></a>
+<p class="base"><a href="https://projectsbyvaish.onrender.com">Portfolio</a><a href="../NodeNexus/">All projects</a><a href="https://github.com/NodeNexus">GitHub</a></p>
+</footer>
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');</script>
+<script type="module">import sim from './sims/roomlog.js'; import { run } from './kit.js'; run(sim);</script>
+</body>
+</html>
